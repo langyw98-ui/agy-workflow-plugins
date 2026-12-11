@@ -1,53 +1,37 @@
 ---
 name: human-acceptance-triage
 description: >-
-  Structured workflow for human manual acceptance testing: continuously capture
-  bugs, UX friction, and improvement ideas into a milestone acceptance feedback
-  log during live testing without piecemeal code churn, then run a single batch
-  triage and resolution pass once testing finishes.
+  人类手工验收结构化工作流：在实机测试期间将 Bug、体验摩擦与改进建议持续记录到里程碑
+  验收反馈清单，避免零碎改代码导致反复返工；测试结束后一次性汇总决策，再按
+  Spec -> Plan -> Impl 批量修复与回归验证。
 ---
 
-# Human Acceptance Feedback & Batch-Triage Workflow
+# 人类验收反馈与批量收口工作流
 
-Use this skill whenever the user is manually testing a deployed milestone (local
-or Staging) and iteratively discussing observed behavior, bugs, or UX polish.
+当用户在本地或 Staging 环境手工验收已部署的里程碑，并与你持续讨论现象、疑问或改进建议时使用本技能。
 
-## Phase 1: Initialize the Milestone Feedback Log
+## 阶段一：初始化里程碑验收反馈清单
 
-When the first issue or observation is raised during a milestone's acceptance:
-1. Create (or reuse) the milestone feedback log at:
+当本轮验收出现第一条问题或观察时：
+1. 创建（或复用）验收反馈文档：
    `docs/superpowers/evidence/<YYYY-MM-DD>-<milestone>-acceptance-feedback.md`
-2. Record metadata: milestone name, environment & URL, tested git commit SHA,
-   date, and status (`持续收集中`).
+2. 记录基础信息：里程碑名称、验收环境与访问地址、被测 Git 提交 SHA、日期与当前状态（`持续收集中`）。
 
-## Phase 2: Continuous Capture During Testing (No Piecemeal Churn)
+## 阶段二：验收期间持续记录（不零碎改代码）
 
-For every question or issue raised during active acceptance:
-1. **Diagnose & answer clearly first**: Explain whether the observed behavior is
-   intended, a bug, a spec gap, or a UX improvement opportunity.
-2. **Classify severity**:
-   - **阻断 Bug（Blocker）**: Prevents continuing acceptance testing — ask if the
-     user wants an immediate hotfix before continuing.
-   - **功能偏差（Functional Bug）**: Real bug, non-blocking — log for batch fix.
-   - **体验优化（UX / Polish）**: Friction or clarity improvement — log with
-     concrete options.
-   - **后续里程碑建议（Future Enhancement）**: Out-of-scope idea — log as
-     deferral candidate.
-3. **Append to the feedback log**: Assign a stable ID (e.g. `M1-FB-01`,
-   `M1-FB-02`), update both the summary table and the detail section (symptom,
-   options, current status `待汇总处理`), and confirm to the user that it has
-   been logged — leaving code untouched until batch triage unless explicitly
-   instructed otherwise.
+对于验收期间提出的每一条问题或想法：
+1. **先清晰诊断并解答**：说明当前现象是预期行为、真实 Bug、Spec 缺口还是体验优化点。
+2. **明确分类分级**：
+   - **阻断 Bug（Blocker）**：阻碍继续验收——询问用户是否需先紧急热修再继续；
+   - **功能偏差（Functional Bug）**：非阻断真实缺陷——登记待批量修复；
+   - **体验优化（UX / Polish）**：操作摩擦或易混淆点——登记并附带具体可选方案；
+   - **后续里程碑建议（Future Enhancement）**：超出当前里程碑范围的想法——登记为延期候选。
+3. **追加到反馈清单**：分配稳定编号（如 `M1-FB-01`、`M1-FB-02`），同步更新汇总表与详情节（现象、备选方案、当前状态 `待汇总处理`），向用户确认已登记；除非用户明确要求立即改动，否则保持代码现状不动。
 
-## Phase 3: End-of-Acceptance Batch Triage & Resolution
+## 阶段三：验收结束统一收口与批量修复
 
-When the user says testing is complete (or asks to review/resolve the list):
-1. Present the **complete** accumulated list grouped by severity/category with
-   recommended actions for each item (`本轮修复` / `转入下一里程碑` / `暂不处理`).
-2. Wait for the user's explicit one-shot decisions on every item.
-3. Execute all approved `本轮修复` items together in a clean batch (following
-   TDD, code review, and the active sub-agent model policy), re-run full
-   verification, and redeploy for final re-check.
-4. Update item statuses in the feedback log (`已修复` + commit SHA / `已转 M<n>` /
-   `暂不处理`), and if any decisions change product/design baselines, run
-   `spec-reconciliation` before closing the milestone.
+当用户告知测试完成并开始讨论积攒的问题时：
+1. 按优先级与分类**完整呈报**所有累积条目，为每条给出推荐处理建议（`本轮修复` / `转入下一里程碑` / `暂不处理`）。
+2. 等待用户对所有条目做出一次性明确拍板。
+3. 对获批的「本轮修复」条目，严格按照 **Superpowers `Spec -> Plan -> Impl`** 流程集中执行（先写精简 Spec 与 Plan 确认后再改代码，遵循 TDD、代码审查与全局子 Agent 模型规范），完成全量验证并重新部署复验。
+4. 更新验收反馈清单中每条记录的最终状态（`已修复` + commit SHA / `已转 M<n>` / `暂不处理`）；若修复涉及产品或技术基线变更，在收尾前执行 `spec-reconciliation`。

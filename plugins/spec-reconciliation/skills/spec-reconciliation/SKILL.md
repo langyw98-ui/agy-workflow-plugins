@@ -1,85 +1,61 @@
 ---
 name: spec-reconciliation
 description: >-
-  Structured post-implementation reconciliation comparing actual code against
-  PRD, TDD, Spec, and Milestone documents. Surfaces gaps, scope additions
-  (backfill candidates), and requirement contradictions, presents the COMPLETE
-  list of differences to the user, and waits for explicit user approval before
-  updating any documentation. MUST be run after completing a spec/plan and
-  before finishing a branch, merging, or creating a PR.
+  实现完成后的结构化对账流程：将实际代码与 PRD、TDD、Spec 及里程碑文档逐项比对，
+  完整列出已满足项、未满足偏差、超出范围/工程增强（回补候选）与需求矛盾，必须等
+  用户明确同意后再修改任何文档。完成 Spec/Plan 后、合并分支或创建 PR 前必须执行。
 ---
 
-# Spec / PRD / TDD Reconciliation Workflow
+# Spec / PRD / TDD 对账与回补工作流
 
-Use this skill after completing the implementation and code review of a spec or
-milestone plan — before merging, creating a PR, pushing final release commits,
-or marking a milestone complete.
+在完成一个 Spec 或里程碑计划的代码实现与最终审查之后，在合并分支、提 PR、推送发布提交或标记里程碑完成之前使用本技能。
 
-## Step 1: Discover Baseline Documents & Implementation Scope
+## 第一步：自动发现基线文档与实现范围
 
-1. Locate all baseline documents present in the repository:
-   - Product requirements (e.g. `docs/original_doc/PRD*.md`, `PRD.md`)
-   - Technical design (e.g. `docs/original_doc/TDD*.md`, `TDD.md`)
-   - Milestones / roadmap (e.g. `docs/development-milestones.md`)
-   - Active spec & plan (e.g. `docs/superpowers/specs/*.md`, `docs/superpowers/plans/*.md`)
-2. Inspect the actual implementation on the current branch (`git log`, `git diff`,
-   and the key models, views, routes, templates, scripts, configs, and tests).
-   - If delegating deep read-only comparison to a sub-agent, follow the active
-     Global Sub-Agent Model Policy.
+1. 定位仓库中所有相关基线文档：
+   - 产品需求文档（如 `docs/original_doc/PRD*.md`、`PRD.md`）
+   - 技术设计文档（如 `docs/original_doc/TDD*.md`、`TDD.md`）
+   - 里程碑文档（如 `docs/development-milestones.md`）
+   - 本轮 Spec 与 Plan（`docs/superpowers/specs/*.md`、`docs/superpowers/plans/*.md`）
+2. 检查当前分支的实际实现（`git log`、`git diff` 以及核心模型、视图、路由、模板、脚本、配置与测试）。
+   - 若将深度只读比对委派给子 Agent，须遵循当前生效的全局子 Agent 模型规范。
 
-## Step 2: Produce the Complete Four-Category Diff Report
+## 第二步：产出完整的四象限差异报告
 
-Compare the actual implementation against every relevant baseline document and
-list **ALL** findings — do not omit minor deviations or hide details behind
-vague summaries:
+将实际代码与每一份基线文档逐项比对，**完整列出全部差异**，不得省略次要项或用笼统总结掩盖细节：
 
 1. **已满足（Aligned）**
-   - Baseline requirements satisfied by the current implementation, citing the
-     concrete files/symbols.
-2. **未满足 / 偏差（Gaps & Deviations）** — MUST be split into two sub-lists:
-   - **本阶段遗漏 / 偏差（In-Scope Gaps）**: Required by the current spec or
-     milestone, yet missing or different in code. Clearly flag whether code
-     should be fixed now or explicitly deferred.
-   - **后续阶段规划（Deferred by Milestone）**: Present in the global PRD/TDD
-     but explicitly assigned to future milestones (listed transparently so they
-     are not confused with in-scope bugs).
-3. **超出范围 / 工程增强（Scope Additions & Backfill Candidates）**
-   - Concrete behaviors, constraints, security controls, operational safeguards,
-     or architectural adaptations implemented beyond what PRD/TDD/Spec currently
-     describe (candidates to backfill into the docs).
+   - 已实现且符合基线文档的需求，注明对应文件/符号依据。
+2. **未满足 / 偏差（Gaps & Deviations）** —— 必须拆分为两类：
+   - **本阶段遗漏 / 偏差（In-Scope Gaps）**：当前 Spec 或里程碑要求但代码缺失或不一致的项，明确建议立即补修还是显式延期。
+   - **后续阶段规划（Deferred by Milestone）**：全局 PRD/TDD 中有但明确划归后续里程碑的项（透明列出，避免误报为本阶段缺陷）。
+3. **超出范围 / 工程增强（Scope Additions / 回补候选）**
+   - 实现过程中为安全性、可靠性、可运维性或上游框架兼容性新增的约束、机制或架构调整（适合回补进 PRD/TDD/里程碑文档）。
 4. **需求矛盾 / 冲突（Contradictions & Conflicts）**
-   - Any contradiction discovered during implementation (e.g. PRD vs TDD
-     conflict, Spec vs PRD mismatch, or requirement vs upstream framework /
-     security constraint).
-   - For EVERY contradiction, provide:
-     - Exact conflicting clauses (file + section)
-     - Concrete technical/product evidence from implementation
-     - 2–3 actionable resolution options with a clear recommendation
+   - 实施过程中发现的任何矛盾（如 PRD 与 TDD 冲突、Spec 与 PRD 不一致、或需求与框架/安全底线冲突）。
+   - 每一条矛盾都必须给出：
+     - 冲突条款的精确位置（文件 + 章节）
+     - 来自实际实现的具体证据
+     - 2–3 个可执行解决方案及推荐选项
 
-## Step 3: Mandatory User Approval Gate (DO NOT EDIT YET)
+## 第三步：强制用户确认门禁（严禁提前改文档）
 
-Present to the user:
-1. The **complete** four-category difference list from Step 2.
-2. The exact proposed document edits (target files, sections, version bump, and
-   what will be added/changed in each file).
+向用户呈报：
+1. 第二步产出的**完整四象限差异清单**；
+2. 拟修改的文档清单、目标章节、版本号递增与具体修改要点。
 
-**STOP AND WAIT for explicit user confirmation.**
-- Do NOT edit PRD, TDD, Spec, or Milestone files before the user confirms.
-- If contradictions or in-scope gaps exist, wait for the user's decision on each
-  item before applying changes.
+**立即暂停并等待用户明确确认。**
+- 在用户明确同意前，**绝对不得**修改 PRD、TDD、Spec 或里程碑文档。
+- 若存在需求矛盾或本阶段遗漏，须等待用户逐项拍板后再执行。
 
-## Step 4: Apply Approved Updates & Write Reconciliation Marker
+## 第四步：执行获批修改并落盘对账凭证
 
-Only after explicit user approval:
-1. Apply the approved backfills / resolutions to the target documents, updating
-   version numbers, revision dates, and revision history entries consistently.
-2. Write a concise reconciliation record at
-   `docs/superpowers/reconciliation/<YYYY-MM-DD>-<short-slug>.md` containing:
-   - Reconciled branch and code commit SHA
-   - Compared baseline documents
-   - Summary of all 4 categories and the user's explicit decisions
-   - List of updated documents (or note that the user chose no doc edits)
-   This record serves as the auditable marker checked by the `PreToolUse`
-   reconciliation gate hook.
-3. Commit the approved documentation updates cleanly (if appropriate for the
-   user's workflow).
+仅在获得用户明确同意后：
+1. 按用户确认的意见更新目标文档，同步更新版本号、修订日期与修订记录。
+2. 在 `docs/superpowers/reconciliation/<YYYY-MM-DD>-<short-slug>.md` 写入简洁的对账记录，包含：
+   - 对账分支与代码提交 SHA
+   - 比对的基线文档清单
+   - 四象限差异摘要与用户确认结论
+   - 本次更新的文档清单（或注明用户决定不修改文档）
+   该记录同时作为 `PreToolUse` 收尾门禁 Hook 识别“已完成对账”的可审计凭证。
+3. 如符合当前分支流程，干净提交本次获批的文档更新。

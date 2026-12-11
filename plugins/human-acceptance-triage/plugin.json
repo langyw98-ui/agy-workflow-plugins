@@ -1,5 +1,5 @@
 {
   "name": "human-acceptance-triage",
   "version": "1.0.0",
-  "description": "Global workflow for human manual acceptance: continuously log UX/bug/improvement feedback during live testing without piecemeal edits, then batch-triage and resolve after acceptance finishes"
+  "description": "人类手工验收反馈与批量收口工作流：验收期间持续记录问题不零碎改代码，验收结束后统一决策并按 Spec -> Plan -> Impl 批量修复"
 }

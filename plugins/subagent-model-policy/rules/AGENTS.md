@@ -1,15 +1,15 @@
-# Global Sub-Agent Model Policy (AGY)
+# 全局子 Agent 模型规范（AGY）
 
-- The primary orchestrator continues to use the model and reasoning effort selected for the current session.
-- Every sub-agent, including implementation, research, review, and verification agents, MUST be spawned with `model: "gemini-4-hydrogen-high"` (`Gemini 4 Hydrogen (High)`).
-- This policy applies to all delegation, whether initiated directly or by a skill. It explicitly applies to `superpowers:subagent-driven-development`, `superpowers:dispatching-parallel-agents`, `superpowers:requesting-code-review`, and any other skill or workflow that creates sub-agents.
-- Skill defaults and inherited model settings MUST NOT override this policy.
-- **AGY delegation transport**: Because AGY's `invoke_subagent` and `run_workflow` only support coarse model tiers (`inherit`, `flash_lite`, `flash`, `pro`) and cannot explicitly pin `gemini-4-hydrogen-high`, the primary orchestrator MUST NOT use `invoke_subagent` or `run_workflow` for sub-agent delegation governed by this policy. Instead, load and follow the `superpowers-swarm-bridge` skill to spawn sub-agents via `swarm(action="add", model="gemini-4-hydrogen-high", ...)`.
-- **Fresh context only (no history fork)**: Every sub-agent governed by this policy MUST start fresh — omit `fork` on `swarm(action="add", ...)` (equivalent to `fork_turns: "none"`). Supply all required context in the `brief` or instruct the worker to read the relevant committed files.
-- **Single upfront confirmation**: Before spawning the first sub-agent of an orchestration run, the primary orchestrator MUST state that every sub-agent in that run will use `gemini-4-hydrogen-high` (`Gemini 4 Hydrogen (High)`) via `swarm` and describe the run scope. For a plan-driven workflow, the scope includes all planned implementers, task reviewers, fix agents, scoped re-reviewers, and the final reviewer for that named plan.
-- The primary orchestrator MUST wait for explicit user confirmation once at the start of the orchestration run. That approval covers all sub-agents within the stated run scope, so later tasks and review/fix rounds in the same run MUST NOT request repeated model confirmation.
-- A new confirmation is required only when changing the model, starting a different plan or orchestration run, resuming after the prior run was ended or cancelled, or spawning an agent outside the previously stated scope.
-- **Fail-closed**: Before spawning the first worker in a run, verify via `swarm(action="models", all=true)` that `gemini-4-hydrogen-high` is available. If `gemini-4-hydrogen-high` cannot be set explicitly or is unavailable, do NOT spawn the agent. Continue with the primary orchestrator when appropriate or report the limitation to the user.
-- **No unauthorized descendants**: Sub-agents MUST NOT spawn descendant agents (must not call `swarm(action="add", ...)` or `invoke_subagent`) unless descendants were explicitly included in the confirmed orchestration-run scope. Every permitted descendant must use the same explicit `model: "gemini-4-hydrogen-high"` setting; otherwise the primary orchestrator must obtain a new confirmation first. Include this prohibition explicitly in every worker's `brief`.
-- **Post-spawn reporting**: After spawning, the primary orchestrator MUST report each worker's roster `name` (agent ID), assigned task, and requested `model` (`gemini-4-hydrogen-high`).
-- **Auditable source of truth**: The auditable source of truth is the visible `swarm` tool-call arguments (`action: "add"`, `model: "gemini-4-hydrogen-high"`, `fork` omitted). Agent self-reports and orchestrator summaries are supplementary and MUST NOT replace inspection of those arguments.
+- 主控（Primary Orchestrator）继续使用当前会话选定的模型与推理深度。
+- 所有子 Agent（包括实现、调研、代码审查、验证等各类子 Agent）**必须**显式指定 `model: "gemini-4-hydrogen-high"`（`Gemini 4 Hydrogen (High)`）。
+- 本规范适用于所有委派场景（无论是直接委派还是由 Skill 触发），明确覆盖 `superpowers:subagent-driven-development`、`superpowers:dispatching-parallel-agents`、`superpowers:requesting-code-review` 以及任何其他创建子 Agent 的技能或工作流。
+- 任何 Skill 默认配置或继承模型设置**不得**覆盖本规范。
+- **AGY 委派通道约束**：由于 AGY 的 `invoke_subagent` 与 `run_workflow` 仅支持粗粒度模型档位（`inherit`、`flash_lite`、`flash`、`pro`），无法显式锁定 `gemini-4-hydrogen-high`，主控**禁止**使用 `invoke_subagent` 或 `run_workflow` 执行受本规范约束的子 Agent 委派；必须加载并遵循 `superpowers-swarm-bridge` 技能，通过 `swarm(action="add", model="gemini-4-hydrogen-high", ...)` 派发。
+- **仅允许全新上下文（禁止历史 fork）**：受本规范约束的子 Agent 必须以全新上下文启动——在 `swarm(action="add", ...)` 中**省略 `fork`**（等效 `fork_turns: "none"`），并在 `brief` 中提供全部必要上下文或指引其读取已提交文件。
+- **单次启动前确认**：在一次编排运行中派发第一个子 Agent 之前，主控必须向用户声明本轮所有子 Agent 将通过 `swarm` 使用 `gemini-4-hydrogen-high`（`Gemini 4 Hydrogen (High)`），并清晰说明本轮运行范围（对于计划驱动流程，范围包含该计划的全部实现者、任务审查者、修复 Agent、局部复审者与最终审查者）。
+- 主控必须在编排开始时**等待用户明确确认一次**；该授权覆盖已声明范围内的全部子 Agent，同一轮运行中的后续任务与审查/修复轮次**不得**重复询问模型确认。
+- 仅在更换模型、开启新计划/新编排运行、前一次运行已结束或取消后重启、或派发超出已确认范围的子 Agent 时，才需重新获取用户确认。
+- **失败关闭（Fail-closed）**：在每次编排派发第一个 worker 前，必须通过 `swarm(action="models", all=true)` 校验 `gemini-4-hydrogen-high` 可用；若无法显式设置或不可用，**禁止**派发子 Agent，应在合适时由主控继续执行或向用户汇报限制。
+- **禁止未授权子孙嵌套**：除非已确认的编排范围明确包含子孙 Agent，否则子 Agent 禁止自行派生下级 Agent（不得调用 `swarm(action="add", ...)` 或 `invoke_subagent`）。每个被允许的子孙 Agent 同样必须显式使用 `model: "gemini-4-hydrogen-high"`，否则主控须先重新获取确认。必须在每个 worker 的 `brief` 中明文写入该禁令。
+- **派发后汇报**：每次派发后，主控必须向用户汇报 worker 的名册名称 `name`（Agent ID）、分配任务及请求的模型 `gemini-4-hydrogen-high`。
+- **可审计事实来源**：唯一可审计依据是可见的 `swarm` 工具调用实参（`action: "add"`、`model: "gemini-4-hydrogen-high"`、未传 `fork`）。Agent 自述或主控摘要仅作补充，不得替代对工具实参的核查。

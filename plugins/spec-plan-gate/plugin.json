@@ -1,5 +1,5 @@
 {
   "name": "spec-plan-gate",
   "version": "1.0.0",
-  "description": "Standalone PreToolUse gate and global rule enforcing spec -> plan -> impl before editing code in Superpowers repositories"
+  "description": "独立 PreToolUse 门禁与全局规则：在 Superpowers 仓库中修改任何代码前强制执行 Spec -> Plan -> Impl 流程"
 }

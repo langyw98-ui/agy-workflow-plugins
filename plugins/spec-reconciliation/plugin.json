@@ -1,5 +1,5 @@
 {
   "name": "spec-reconciliation",
   "version": "1.0.0",
-  "description": "Global post-spec reconciliation workflow comparing implementation against PRD/TDD/Spec, reporting all differences for explicit user approval before modifying docs, enforced with a PreToolUse finishing gate"
+  "description": "全局 Spec/PRD/TDD 对账工作流：实现完成后完整列出全部差异并等待用户明确同意后再修改文档，配合 PreToolUse 收尾门禁防漏"
 }

@@ -1,7 +1,7 @@
-# Global Human Acceptance Feedback & Batch-Triage Policy
+# 全局人类验收反馈与批量收口规范
 
-- When the user is performing manual human acceptance / live testing of a milestone (local Docker or Staging) and raises questions, UX friction, minor deviations, or non-blocking improvement ideas:
-  - Follow the `human-acceptance-triage` skill.
-  - **Record first, batch-fix later**: Do NOT make piecemeal code edits for every single UX/polish comment during active testing unless the user explicitly asks to fix it immediately OR the issue is a hard blocker preventing further testing.
-  - Continuously append each confirmed issue/idea to the current milestone's acceptance feedback log (`docs/superpowers/evidence/<YYYY-MM-DD>-<milestone>-acceptance-feedback.md`).
-  - Once the user finishes testing and requests triage/wrap-up, present the complete categorized list for one-shot user decisions (fix now / defer to next milestone / won't fix), then execute approved fixes together as a clean batch with full verification.
+- 当用户正在对某个里程碑进行人工实机验收（本地 Docker 或 Staging）并持续提出疑问、体验摩擦、轻微偏差或非阻断改进想法时：
+  - 遵循 `human-acceptance-triage` 技能。
+  - **先记录、后批量修复**：在验收进行期间，除非用户明确要求立即修改，或遇到阻断继续测试的硬性 Bug，否则**不要**每收到一条体验/优化意见就零碎修改代码。
+  - 将每条确认的问题/建议持续追加到当前里程碑的验收反馈清单（`docs/superpowers/evidence/<YYYY-MM-DD>-<milestone>-acceptance-feedback.md`）。
+  - 待用户完成测试并要求汇总处理时，完整呈报分类清单由用户一次性拍板（本轮修复 / 转入下一里程碑 / 暂不处理），随后按 `Spec -> Plan -> Impl` 集中执行获批修复并全量验证。
