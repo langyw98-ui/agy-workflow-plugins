@@ -1,0 +1,5 @@
+{
+  "name": "branch-merge-protocol",
+  "version": "1.0.0",
+  "description": "全局分支合并规范：合并回主干前执行变更文件审计、清理已完成过程 Spec/Plan、采用 Squash 合并并生成分模块结构化中文 Commit Message"
+}
