@@ -1,0 +1,5 @@
+{
+  "name": "agy-workflow-plugins-registry",
+  "version": "1.0.0",
+  "description": "全局自定义插件仓库登记规范：记录 agy-workflow-plugins Git 备份仓库路径及新增/更新自定义插件的标准操作流程"
+}
