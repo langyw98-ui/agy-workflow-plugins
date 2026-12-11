@@ -1,5 +1,5 @@
 {
   "name": "spec-reconciliation",
-  "version": "1.0.0",
-  "description": "全局 Spec/PRD/TDD 对账工作流：实现完成后完整列出全部差异并等待用户明确同意后再修改文档，配合 PreToolUse 收尾门禁防漏"
+  "version": "1.1.0",
+  "description": "全局 Spec/PRD/TDD 对账工作流：合并前执行增量与结构性事实全量核对、冲突逐项拍板并等待用户明确同意后再改文档，落盘后强制二次交叉复检，配合 PreToolUse 收尾门禁防漏"
 }

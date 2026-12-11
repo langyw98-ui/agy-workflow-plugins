@@ -10,7 +10,7 @@
 | `subagent-model-policy` | 规则 + 技能（`superpowers-swarm-bridge`） | 强制所有子 Agent 委派通过 `swarm` 显式锁定 `gemini-4-hydrogen-high`（全新上下文、单次启动前确认、禁止未授权子孙嵌套、以可见工具实参为准）。 |
 | `spec-plan-gate` | 规则 + `PreToolUse` Hook | 在使用 `docs/superpowers/` 的仓库中拦截代码文件的 `edit_file`/`write_file`，从程序层面强制要求先有活跃的 Spec 与 Plan 才能修改代码。 |
 | `human-acceptance-triage` | 规则 + 技能 | 人类手工验收期间坚持“先记录、不零碎改代码”，将问题持续追加到里程碑验收反馈清单，验收结束后一次性汇总拍板并按 `Spec → Plan → Impl` 批量处理。 |
-| `spec-reconciliation` | 规则 + 技能 + `PreToolUse` Hook | 完成 Spec 实现后对照 PRD / TDD / Spec / 里程碑产出完整四象限差异清单，**必须经用户明确同意后再修改文档**；在 `git merge` / `gh pr create` / `git push` 前做防漏门禁拦截。 |
+| `spec-reconciliation` | 规则 + 技能 + `PreToolUse` Hook | 合并前执行增量与结构性事实全量核对，对照 PRD / TDD / Spec / 里程碑产出四象限差异清单，冲突逐项拍板并**经用户明确同意后再修改文档**，改后强制执行二次交叉复检；在 `git merge` / `gh pr create` / `git push` 前做防漏门禁拦截。 |
 | `branch-merge-protocol` | 规则 + 技能 | 分支合并回 `main` 前执行变更文件审计、呈报完整待执行操作清单等待用户确认、清理已完成过程 Spec/Plan、默认采用 Squash 合并并编写分模块结构化中文 Commit Message。 |
 
 ## 恢复与安装
