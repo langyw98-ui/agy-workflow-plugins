@@ -1,0 +1,5 @@
+{
+  "name": "human-acceptance-triage",
+  "version": "1.0.0",
+  "description": "Global workflow for human manual acceptance: continuously log UX/bug/improvement feedback during live testing without piecemeal edits, then batch-triage and resolve after acceptance finishes"
+}

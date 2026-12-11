@@ -1,0 +1,5 @@
+{
+  "name": "subagent-model-policy",
+  "version": "1.0.0",
+  "description": "Global sub-agent model policy routing sub-agent delegation through AGY swarm pinned to Gemini 4 Hydrogen (High)"
+}

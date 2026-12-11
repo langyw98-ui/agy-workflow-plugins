@@ -1,0 +1,5 @@
+{
+  "name": "spec-plan-gate",
+  "version": "1.0.0",
+  "description": "Standalone PreToolUse gate and global rule enforcing spec -> plan -> impl before editing code in Superpowers repositories"
+}

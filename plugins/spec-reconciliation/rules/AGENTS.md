@@ -1,0 +1,6 @@
+# Global Spec / PRD / TDD Reconciliation Policy
+
+- Whenever a spec or implementation plan finishes its tasks and final review — and BEFORE calling `superpowers:finishing-a-development-branch`, merging a feature branch, creating a PR, pushing release commits, or updating a milestone to `待验收` / `已通过` — check whether the repository contains baseline requirement, technical design, milestone, or spec documents (e.g., `docs/original_doc/PRD*.md`, `docs/original_doc/TDD*.md`, `docs/development-milestones.md`, `docs/superpowers/specs/*.md`).
+- When any such documents exist, you MUST load and follow the `spec-reconciliation` skill before finishing the branch or closing out the spec.
+- **Mandatory user confirmation before editing documents**: After completing the comparison, you MUST report the **complete list of all differences** (satisfied items, in-scope gaps, deferred milestone items, out-of-scope/engineering additions, and requirement contradictions) to the user and **wait for explicit user approval** before modifying any PRD, TDD, Spec, or Milestone document.
+- Never silently alter product requirements or resolve contradictions on your own; always surface contradictions with concrete options and let the user decide first.

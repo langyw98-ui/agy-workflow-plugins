@@ -1,0 +1,5 @@
+{
+  "name": "spec-reconciliation",
+  "version": "1.0.0",
+  "description": "Global post-spec reconciliation workflow comparing implementation against PRD/TDD/Spec, reporting all differences for explicit user approval before modifying docs, enforced with a PreToolUse finishing gate"
+}

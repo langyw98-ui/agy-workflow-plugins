@@ -1,0 +1,16 @@
+{
+  "spec-reconciliation-gate": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ./scripts/check_reconciliation.py",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

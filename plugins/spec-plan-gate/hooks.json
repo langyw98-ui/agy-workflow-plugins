@@ -1,0 +1,16 @@
+{
+  "spec-plan-gate": {
+    "PreToolUse": [
+      {
+        "matcher": "edit_file|write_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ./scripts/check_spec_plan_gate.py",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}
