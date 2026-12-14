@@ -1,0 +1,16 @@
+{
+  "framework-idiom-review-gate": {
+    "PreToolUse": [
+      {
+        "matcher": "edit_file|write_file|run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ./scripts/check_framework_idiom_review.py",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}
