@@ -9,6 +9,7 @@
   - `human-acceptance-triage`（人类手工验收“先记录、后批量收口”流程）
   - `spec-reconciliation`（完成后四象限对账、用户确认回补与收尾 `PreToolUse` 门禁）
   - `branch-merge-protocol`（合并回 `main` 前文件审计、待执行操作清单确认、Squash 合并与中文结构化 Commit）
+  - `framework-idiom-review`（Spec 确认前与全部编码完成后两阶段增量框架/插件惯用法审查与提醒）
   - `agy-workflow-plugins-registry`（本登记规范本身）
 - **新增、修改或删除任何自建全局插件时，必须遵循以下标准步骤**：
   1. **绝不修改第三方插件本体**（如 `~/.gemini/config/plugins/superpowers/`、`rtk/` 等），所有扩展以独立自定义插件形式实现。

@@ -12,6 +12,7 @@
 | `human-acceptance-triage` | 规则 + 技能 | 人类手工验收期间坚持“先记录、不零碎改代码”，将问题持续追加到里程碑验收反馈清单，验收结束后一次性汇总拍板并按 `Spec → Plan → Impl` 批量处理。 |
 | `spec-reconciliation` | 规则 + 技能 + `PreToolUse` Hook | 合并前执行增量与结构性事实全量核对，对照 PRD / TDD / Spec / 里程碑产出四象限差异清单，冲突逐项拍板并**经用户明确同意后再修改文档**，改后强制执行二次交叉复检；在 `git merge` / `gh pr create` / `git push` 前做防漏门禁拦截。 |
 | `branch-merge-protocol` | 规则 + 技能 | 分支合并回 `main` 前执行变更文件审计、呈报完整待执行操作清单等待用户确认、清理已完成过程 Spec/Plan、默认采用 Squash 合并并编写分模块结构化中文 Commit Message。 |
+| `framework-idiom-review` | 规则 + 技能 | 两阶段增量框架/插件惯用法审查：在 Spec 确认前及当前 Spec 全部编码完成后的最终代码审查阶段，仅针对本轮增量全面识别并提醒与框架/插件推荐做法不同或矛盾的实现（不做全项目扫描）。 |
 
 ## 恢复与安装
 
