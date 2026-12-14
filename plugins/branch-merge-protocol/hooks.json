@@ -1,0 +1,16 @@
+{
+  "branch-merge-protocol-gate": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ./scripts/check_branch_merge_protocol.py",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

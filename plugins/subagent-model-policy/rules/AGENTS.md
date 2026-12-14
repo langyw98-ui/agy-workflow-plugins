@@ -13,3 +13,4 @@
 - **禁止未授权子孙嵌套**：除非已确认的编排范围明确包含子孙 Agent，否则子 Agent 禁止自行派生下级 Agent（不得调用 `swarm(action="add", ...)` 或 `invoke_subagent`）。每个被允许的子孙 Agent 同样必须显式使用 `model: "gemini-4-hydrogen-high"`，否则主控须先重新获取确认。必须在每个 worker 的 `brief` 中明文写入该禁令。
 - **派发后汇报**：每次派发后，主控必须向用户汇报 worker 的名册名称 `name`（Agent ID）、分配任务及请求的模型 `gemini-4-hydrogen-high`。
 - **可审计事实来源**：唯一可审计依据是可见的 `swarm` 工具调用实参（`action: "add"`、`model: "gemini-4-hydrogen-high"`、未传 `fork`）。Agent 自述或主控摘要仅作补充，不得替代对工具实参的核查。
+- **程序级硬门禁（`PreToolUse` Hook）**：Hook 自动拦截 `invoke_subagent`、`run_workflow`，以及未显式锁定 `model: "gemini-4-hydrogen-high"` 或携带 `fork` 参数的 `swarm(action="add")` 调用。

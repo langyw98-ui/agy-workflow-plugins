@@ -6,3 +6,4 @@
 - **默认 Squash 合并**：除非用户明确要求保留完整过程提交历史，否则合并回主干默认采用 `git merge --squash`，确保每个功能/里程碑在主干上对应 1 个干净、完整、可回滚的提交。
 - **结构化中文 Commit Message**：禁止只写一句话的薄弱提交说明；必须采用「`<type>(<scopes>): <中文总述>` + 按模块分组的中文变更要点」格式，清晰列出核心文件、类/函数、关键行为、测试与文档变更。
 - **禁止擅自推送或删分支**：合并完成后验证代码树零差异并汇报结果；未经用户明确同意，不得自动 `git push` 或删除原开发分支。
+- **程序级硬门禁（`PreToolUse` Hook）**：Hook 自动拦截在 `main`/`master` 上工作区不干净或未带 `--squash` 的 `git merge`（除非用户明确允许并加 `ALLOW_NON_SQUASH_MERGE=1`），以及未在用户明确同意后显式加 `BRANCH_MERGE_CONFIRMED=1` 前缀的 `git merge`、`git push` 与 `git branch -d/-D`。

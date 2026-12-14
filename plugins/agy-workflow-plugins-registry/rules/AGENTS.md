@@ -4,11 +4,11 @@
   - **Git 仓库路径**：`/home/kgcda/data/projects/Agent/agy-workflow-plugins/`（主干分支 `main`）
   - **AGY 运行时加载路径**：`~/.gemini/config/plugins/`
 - 当前由该仓库统一管理的自定义插件：
-  - `subagent-model-policy`（子 Agent 模型锁定 `gemini-4-hydrogen-high` via `swarm`）
+  - `subagent-model-policy`（子 Agent 模型锁定 `gemini-4-hydrogen-high` via `swarm` 与 `PreToolUse` 硬门禁）
   - `spec-plan-gate`（`Spec -> Plan -> Impl` `PreToolUse` 代码修改门禁）
   - `human-acceptance-triage`（人类手工验收“先记录、后批量收口”流程）
   - `spec-reconciliation`（完成后四象限对账、用户确认回补与收尾 `PreToolUse` 门禁）
-  - `branch-merge-protocol`（合并回 `main` 前文件审计、待执行操作清单确认、Squash 合并与中文结构化 Commit）
+  - `branch-merge-protocol`（合并回 `main` 前文件审计、待执行操作清单确认、Squash 合并、中文结构化 Commit 与 `PreToolUse` 硬门禁）
   - `framework-idiom-review`（Spec 确认前与全部编码完成后两阶段增量框架/插件惯用法审查与 `PreToolUse` 硬门禁）
   - `agy-workflow-plugins-registry`（本登记规范本身）
 - **新增、修改或删除任何自建全局插件时，必须遵循以下标准步骤**：
