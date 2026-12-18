@@ -13,6 +13,7 @@
 | `spec-reconciliation` | 规则 + 技能 + `PreToolUse` Hook | 合并前执行增量与结构性事实全量核对，对照 PRD / TDD / Spec / 里程碑产出四象限差异清单，冲突逐项拍板并**经用户明确同意后再修改文档**，改后强制执行二次交叉复检；在 `git merge` / `gh pr create` / `git push` 前做防漏门禁拦截。 |
 | `branch-merge-protocol` | 规则 + 技能 + `PreToolUse` Hook | 分支合并回 `main` 前执行变更文件审计、呈报完整待执行操作清单等待用户确认、清理已完成过程 Spec/Plan、默认采用 Squash 合并并编写分模块结构化中文 Commit Message；并通过 Hook 硬拦截非 `--squash` 合并、脏工作区合并及未经确认的 `git merge`/`git push`/`git branch -d`。 |
 | `framework-idiom-review` | 规则 + 技能 + `PreToolUse` Hook | 两阶段增量框架/插件惯用法审查与硬门禁：Spec 进 Plan 前校验 Spec 含惯用法偏离检查章节，编码全部完成后在对账/合并前校验已落盘 `*-idiom-review.md` 增量全面复核记录（不做全项目扫描）。 |
+| `post-deploy-acceptance` | 规则 + 技能 + `PreToolUse` Hook | 通用部署后拟人使用测试与资产沉淀闭环工作流：位于部署之后、人工实机验收之前，编排阶段 A 确定性浏览器剧本与阶段 B AI 多视口视觉巡检并生成统一 `report.md`（绝不自动改代码，生产环境只读 Fail-Closed），并通过 Hook 硬门禁强制将已修复问题沉淀为可复用测试资产。 |
 
 ## 恢复与安装
 

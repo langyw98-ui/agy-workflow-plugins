@@ -1,0 +1,16 @@
+{
+  "post-deploy-acceptance-gate": {
+    "PreToolUse": [
+      {
+        "matcher": "edit_file|write_file|run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ./scripts/check_acceptance_assets.py",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}
