@@ -1,0 +1,38 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I \"$PLUGIN_ROOT/hooks/workflow.py\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I \"$PLUGIN_ROOT/hooks/workflow.py\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "^(Bash|apply_patch|Agent|((collaboration|multi_agent_v[12])[.:]+)?spawn_agent)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I \"$PLUGIN_ROOT/hooks/workflow.py\"",
+            "timeout": 60
+          }
+        ]
+      }
+    ]
+  }
+}

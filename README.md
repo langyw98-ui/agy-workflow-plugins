@@ -22,3 +22,29 @@
 ```bash
 cp -a plugins/* ~/.gemini/config/plugins/
 ```
+
+## 在 Codex 中安装和更新
+
+Codex 使用独立的本地 marketplace `agy-workflows-local`。构建时，从本仓库的 AGY 源文件提取通用技能和校验逻辑，再打包 Codex 专用技能、规则与 Hook。
+
+```bash
+python3 codex/build_marketplace.py
+codex plugin marketplace add "$PWD/codex/.marketplace"
+codex plugin add workflow-plugins@agy-workflows-local
+codex features enable multi_agent_v2
+```
+
+更新时在仓库根目录重新构建并运行 `codex plugin add workflow-plugins@agy-workflows-local`，然后新开 Codex 会话。首次安装和 Hook 内容变更后，在终端运行 Codex 并打开 `/hooks`。选中事件按 Enter，核对来源为 `workflow-plugins` 的单条 Hook 后按 `t` 保存信任。分别处理 `PreToolUse`、`SessionStart` 和 `SubagentStart`。桌面设置仅显示列表时，使用同一台机器上的终端 Codex 完成审查。技能以 `workflow-plugins:<技能名>` 显示。
+
+| Codex 入口 | 工作流 |
+| --- | --- |
+| `SessionStart` / `SubagentStart` | 提供工作流触发条件、确认要求和源码登记信息 |
+| `apply_patch` 的 `PreToolUse` | 校验 Spec/Plan、框架惯用法章节与证据、验收资产，覆盖新增、编辑、删除和重命名涉及的路径 |
+| `Bash` 的 `PreToolUse` | 检查直接调用的合并、推送、删分支及创建 PR 命令，按操作所属仓库校验 |
+| `spawn_agent` 的 `PreToolUse` | 校验显式模型、推理级别和上下文参数，委派范围与用户确认由会话规则约束 |
+
+Codex 门禁使用内置资产审计。项目契约中的 `asset_audit_command` 可通过普通工具调用单独运行。文件编辑走 `apply_patch`，Git 收尾命令直接调用 `git` 或 `gh`，便于 Hook 检查。任意脚本、交互式 Shell 中后续发送的命令以及 Codex 未交给 Hook 的工具路径，超出该门禁的覆盖范围。
+
+```bash
+python3 -m unittest discover -s codex/tests -v
+```

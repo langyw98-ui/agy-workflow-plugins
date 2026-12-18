@@ -517,7 +517,7 @@ def run_asset_audit_command(repo_root: Path, raw_command: object) -> None:
     )
 
 
-def enforce_asset_codification(repo_root: Path) -> None:
+def enforce_asset_codification(repo_root: Path, *, builtin_only: bool = False) -> None:
     manifest_path = find_manifest(repo_root)
     if manifest_path is None:
         allow()
@@ -535,7 +535,7 @@ def enforce_asset_codification(repo_root: Path) -> None:
         return
 
     audit_cmd = manifest.get("asset_audit_command")
-    if audit_cmd:
+    if audit_cmd and not builtin_only:
         run_asset_audit_command(repo_root, audit_cmd)
         return
 
@@ -551,6 +551,7 @@ def main() -> None:
     except Exception:
         allow()
 
+    builtin_only = "--builtin-only" in sys.argv[1:]
     tool_call = payload.get("toolCall") or {}
     tool_name = tool_call.get("name")
     args = tool_call.get("args") or {}
@@ -580,7 +581,7 @@ def main() -> None:
             and parts[:3] == ("docs", "superpowers", "reconciliation")
             and rel_path.suffix.lower() == ".md"
         ):
-            enforce_asset_codification(repo_root)
+            enforce_asset_codification(repo_root, builtin_only=builtin_only)
         allow()
 
     if tool_name == "run_command":
@@ -593,7 +594,7 @@ def main() -> None:
         repo_root_str = run_git(cwd, ["rev-parse", "--show-toplevel"])
         if not repo_root_str:
             allow()
-        enforce_asset_codification(Path(repo_root_str).resolve())
+        enforce_asset_codification(Path(repo_root_str).resolve(), builtin_only=builtin_only)
 
     allow()
 
