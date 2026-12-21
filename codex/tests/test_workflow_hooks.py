@@ -151,6 +151,47 @@ class WorkflowHookTests(unittest.TestCase):
             output = self.hook_result(tool, {**valid, **override})
             self.assertEqual(output["permissionDecision"], "deny")
 
+    def test_marketplace_packages_repo_health_audit_and_ast_scripts(self):
+        plugin_root = self.marketplace / "plugins" / NAME
+        self.assertTrue((plugin_root / "skills/repo-health-audit/SKILL.md").is_file())
+        for script_name in (
+            "ast_idiom_scan.py",
+            "extract_django_facts.py",
+            "repo_health_audit.py",
+        ):
+            self.assertTrue((plugin_root / "scripts" / script_name).is_file())
+
+        self.write(
+            "app/models.py",
+            "from django.db import models\n\nclass Sample(models.Model):\n    title = models.CharField(max_length=50)\n",
+        )
+        self.write("tests/test_sample.py", "def test_truth():\n    assert 1 == 1\n")
+
+        audit_script = plugin_root / "scripts/repo_health_audit.py"
+        result = subprocess.run(
+            [
+                sys.executable,
+                str(audit_script),
+                "--repo",
+                str(self.repo),
+                "--only",
+                "L2-ast",
+                "--format",
+                "json",
+            ],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=False,
+        )
+        self.assertEqual(result.returncode, 0, msg=result.stderr)
+        payload = json.loads(result.stdout)
+        self.assertEqual(payload["status"], "ok")
+        for provider_name in ("ast-idiom", "ast-test-quality", "django-facts"):
+            self.assertIn(provider_name, payload["providers"])
+            self.assertNotEqual(payload["providers"][provider_name]["status"], "skipped")
+            self.assertEqual(payload["providers"][provider_name]["status"], "ok")
+
 
 if __name__ == "__main__":
     unittest.main()

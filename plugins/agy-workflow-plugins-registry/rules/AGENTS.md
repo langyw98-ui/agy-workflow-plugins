@@ -7,10 +7,11 @@
   - `subagent-model-policy`（子 Agent 模型锁定 `gemini-4-hydrogen-high` via `swarm` 与 `PreToolUse` 硬门禁）
   - `spec-plan-gate`（`Spec -> Plan -> Impl` `PreToolUse` 代码修改门禁）
   - `human-acceptance-triage`（人类手工验收“先记录、后批量收口”流程）
-  - `spec-reconciliation`（完成后四象限对账、用户确认回补与收尾 `PreToolUse` 门禁）
+  - `spec-reconciliation`（完成后四象限对账、内置 `extract_django_facts.py` 静态结构事实 AST 抽取、用户确认回补与收尾 `PreToolUse` 门禁）
   - `branch-merge-protocol`（合并回 `main` 前文件审计、待执行操作清单确认、Squash 合并、中文结构化 Commit 与 `PreToolUse` 硬门禁）
-  - `framework-idiom-review`（Spec 确认前与全部编码完成后两阶段增量框架/插件惯用法审查与 `PreToolUse` 硬门禁）
-  - `post-deploy-acceptance`（部署后、人工验收前的自动化与 AI 拟人使用测试工作流及测试资产沉淀 `PreToolUse` 硬门禁）
+  - `framework-idiom-review`（Spec 确认前与全部编码完成后两阶段增量框架/插件惯用法审查、内置 `ast_idiom_scan.py` AST 预扫描与 `PreToolUse` 硬门禁）
+  - `post-deploy-acceptance`（部署后、人工验收前的自动化与 AI 拟人使用测试工作流、AST 空壳测试门禁校验/`--audit-all-tests` 与测试资产沉淀 `PreToolUse` 硬门禁）
+  - `repo-health-audit`（按需主动触发的可扩展 L1–L5 全仓只读健康体检插件，编排原生检查、AST 扫描、仓库卫生与基线文档核查并落盘分级证据，无 `PreToolUse` 硬拦截）
   - `agy-workflow-plugins-registry`（本登记规范本身）
 - **新增、修改或删除任何自建全局插件时，必须遵循以下标准步骤**：
   1. **绝不修改第三方插件本体**（如 `~/.gemini/config/plugins/superpowers/`、`rtk/` 等），所有扩展以独立自定义插件形式实现。

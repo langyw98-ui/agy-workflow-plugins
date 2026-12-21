@@ -58,8 +58,14 @@ description: >-
 
 在当前 Spec / 实施计划全部编码完成、执行最终代码审查时（人工验收与 `spec-reconciliation` 之前）：
 
-1. **注入审查要求**：若通过子 Agent（按 `subagent-model-policy` 经 `swarm` 派发）执行最终代码审查，主控必须在审查者 `brief` 中明确要求：基于 `git diff <base>..HEAD` 及直接修改/新增的文件，执行本技能的**框架/插件惯用法全面增量审查**。
-2. **全面输出提醒清单**：在最终代码审查结论中单列「**框架/插件惯用法偏离提醒（本轮增量全面复核）**」：
+1. **先运行 AST 确定性预扫描**：在阅读 `git diff` 之前，主控或审查者应先执行增量 AST 预扫描器，获取本轮变更行/变更文件范围内的确定性信号清单（覆盖 `@hooks.register(order<0)` 抢占、私有 API 访问、Monkey-patch、原生 SQL/绕过 ORM 写操作、公开页漏 `.live()`/`.public()`、循环内 ORM 查询、非惯用 Panel/Field 与增量引入的死代码候选）：
+   ```bash
+   python3 plugins/framework-idiom-review/scripts/ast_idiom_scan.py --repo . --mode incremental --format markdown
+   ```
+   （如未在源码仓库目录执行，请调用 AGY `~/.gemini/config/plugins/framework-idiom-review/scripts/ast_idiom_scan.py` 或 Codex 插件 `scripts/ast_idiom_scan.py`；仅扫描本轮增量范围，严格保持“不做全项目扫描”边界。）
+   - **逐条认领信号**：审查者须对扫描输出中每一条未豁免信号（`waived=false`）逐一认领，在审查结论中确认属于真实偏离或说明合理例外；经 Spec 批准的有意偏离可在代码对应行（或上一行）添加 `# ast-audit: ignore=<RULE_ID> reason="..."` 登记为已豁免技术债。
+2. **注入审查要求**：若通过子 Agent（按 `subagent-model-policy` 经 `swarm` 派发）执行最终代码审查，主控必须在审查者 `brief` 中明确要求：先消费 `ast_idiom_scan.py --mode incremental` 信号清单，再基于 `git diff <base>..HEAD` 及直接修改/新增的文件，执行本技能的**框架/插件惯用法全面增量审查**。
+3. **全面输出提醒清单**：在最终代码审查结论中单列「**框架/插件惯用法偏离提醒（本轮增量全面复核）**」（附 AST 预扫描信号逐条认领情况）：
    - **若无偏离**：一句话说明「本轮增量代码未发现与框架/插件推荐做法明显偏离或矛盾的实现」。
    - **若有偏离/矛盾**：逐项列出（**包括 Spec 阶段已讨论项与编码阶段新增项**）：
      - **来源标签**：`[Spec 阶段已确认]` 或 `[编码阶段新增引入]`；
@@ -67,4 +73,4 @@ description: >-
      - **与框架/插件推荐做法的差异或矛盾**：基于真实落盘代码说明（尤其是实际引入的 Monkey-patch、正则改写、私有 API 调用、额外查询开销等）；
      - **升级与维护代价**：真实代码暴露出的维护/性能/升级风险；
      - **可选处理建议**：继续保留为有意技术债，或改为框架原生方案的代价评估。
-3. **显式呈报用户并落盘审查记录**：只要存在任何非空偏离项，主控必须将其显式呈报给用户确认（接受保留或立项调整），**禁止**静默吞掉或直接进入下一步验收/合并流程；完成审查后将本轮结论（无偏离时记录一句话结论）写入 `docs/superpowers/evidence/<YYYY-MM-DD>-<topic>-idiom-review.md`，以供 `PreToolUse` 硬门禁校验放行后续对账与合并。
+4. **显式呈报用户并落盘审查记录**：只要存在任何非空偏离项，主控必须将其显式呈报给用户确认（接受保留或立项调整），**禁止**静默吞掉或直接进入下一步验收/合并流程；完成审查后将本轮结论（无偏离时记录一句话结论，并留存 AST 预扫描认领摘要）写入 `docs/superpowers/evidence/<YYYY-MM-DD>-<topic>-idiom-review.md`，以供 `PreToolUse` 硬门禁校验放行后续对账与合并。

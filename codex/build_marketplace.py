@@ -18,6 +18,7 @@ SKILL_NAMES = (
     "framework-idiom-review",
     "human-acceptance-triage",
     "post-deploy-acceptance",
+    "repo-health-audit",
     "spec-reconciliation",
 )
 SKILL_EDITS = {
@@ -87,6 +88,16 @@ def build(root: Path) -> None:
     for path in (REPO / "plugins").glob("*/scripts/check_*.py"):
         if path.name != "check_subagent_model_policy.py":
             shutil.copyfile(path, policies / path.name)
+
+    scripts = plugin / "scripts"
+    scripts.mkdir()
+    for relative_script in (
+        "plugins/framework-idiom-review/scripts/ast_idiom_scan.py",
+        "plugins/spec-reconciliation/scripts/extract_django_facts.py",
+        "plugins/repo-health-audit/scripts/repo_health_audit.py",
+    ):
+        source = REPO / relative_script
+        shutil.copyfile(source, scripts / source.name)
 
 
 def main() -> None:

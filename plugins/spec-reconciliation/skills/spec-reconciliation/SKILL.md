@@ -19,10 +19,15 @@ description: >-
    - 本轮 Spec 与 Plan（`docs/superpowers/specs/*.md`、`docs/superpowers/plans/*.md`）
 2. 执行**双层事实核查**（避免只盯本轮 diff 而遗漏静默漂移）：
    - **增量核查**：检查当前分支的 `git log`、`git diff` 以及本轮涉及的模型、视图、路由、模板、脚本、配置与测试。
-   - **结构性事实全量核查**：抽检并核对全仓与基线文档最易漂移的 4 类静态事实：
-     1. **实际目录树与 App 结构**（如是否与 TDD 目录树一致）；
-     2. **核心模型、关键字段与唯一约束**（核对数据库模型/迁移与 TDD 数据模型及约束表）；
-     3. **用户组、角色与权限映射**（核对鉴权实现与 PRD/TDD 权限矩阵、安全基线章节）；
+   - **结构性事实全量核查**：先运行静态代码事实 AST 抽取器获取全仓客观结构事实快照，再逐项比对全仓与基线文档最易漂移的 4 类静态事实（避免纯靠人工抽检遗漏静默漂移）：
+     ```bash
+     python3 plugins/spec-reconciliation/scripts/extract_django_facts.py --repo . --format markdown
+     ```
+     （如未在源码仓库目录执行，请调用 AGY `~/.gemini/config/plugins/spec-reconciliation/scripts/extract_django_facts.py` 或 Codex 插件 `scripts/extract_django_facts.py`；可选 `--apps <app1> ...` 按 App 过滤。）
+     对照生成的事实快照与 PRD / TDD / 里程碑文档核对以下 4 类静态事实：
+     1. **实际目录树与 App 结构**（核对快照中的目录/App 结构树是否与 TDD 目录树一致）；
+     2. **核心模型、关键字段与唯一约束**（核对快照中的模型字段参数、外键及 `Meta` 唯一约束与 TDD 数据模型及约束表）；
+     3. **用户组、角色与权限映射**（核对快照中的 URL 路由、权限装饰器/Mixin/`permission_policy` 及角色常量与 PRD/TDD 权限矩阵、安全基线章节）；
      4. **跨文档版本号、过时引用与格式瑕疵**（排查残留旧版本号、“尚未实施”等过期表述及明显 Markdown 语法错误）。
    - 若将深度只读比对委派给子 Agent，须遵循当前生效的全局子 Agent 模型规范。
 
