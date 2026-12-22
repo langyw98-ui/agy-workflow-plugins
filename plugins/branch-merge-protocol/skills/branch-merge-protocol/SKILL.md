@@ -16,14 +16,16 @@ description: >-
 2. 确认已完成本轮 `spec-reconciliation` 对账（若仓库存在 PRD/TDD/Spec/里程碑文档）。
 3. 运行只读命令 `git diff --name-status <base>..HEAD`，将全部变更分为三类：
    - **敏感与本地产物检查**：确认 `.env`、私钥（`*.pem`）、备份、虚拟环境、编译产物（如 `.mo`）等均未被 Git 跟踪；
-   - **必合入文件**：业务代码、迁移、模板/静态资源、部署与 CI 配置、自动化测试、长期基线文档（PRD/TDD/里程碑/部署手册）及长期凭证（`docs/superpowers/evidence/`、`docs/superpowers/reconciliation/`）；
-   - **待清理过程文档**：本轮已完成的 `docs/superpowers/specs/` 与 `docs/superpowers/plans/`（核心结论已回补基线文档，且删除后仍保留在 Git 历史中）。
+   - **必合入文件**：业务代码、迁移、模板/静态资源、部署与 CI 配置、自动化测试、长期基线文档（PRD/TDD/里程碑/部署手册）以及本轮最新凭证（最新 1 份 `docs/superpowers/reconciliation/*.md`、最新 1 份 `docs/superpowers/evidence/*-idiom-review.md` 与仍具参考价值的最新基线/评测/体检报告）；
+   - **待清理过程文档与历史旧凭证**：
+     - 本轮已完成的 `docs/superpowers/specs/` 与 `docs/superpowers/plans/`（核心结论已回补基线文档，删除后仍保留在 Git 历史中）；
+     - **滚动清理旧里程碑证据与旧对账记录**：盘点 `docs/superpowers/evidence/` 与 `docs/superpowers/reconciliation/` 中已过期的早期里程碑历史文件（已永久留存于 Git 历史），随本次合并一并列入待清理清单供用户确认，防止目录无限膨胀；但**必须保留 `docs/superpowers/`、`evidence/`、`reconciliation/` 目录及最新 1 份凭证**，确保 `spec-plan-gate`、`framework-idiom-review` 与 `spec-reconciliation` 等 `PreToolUse` Hook 正常运作。
 
 ## 第二步：呈报完整待执行操作清单并等待用户确认（强制门禁）
 
 在执行**任何** `git rm`、`git checkout`、`git merge`、`git commit`、`git branch -d` 或 `git push` **之前**，必须向用户一次性清晰列出将要执行的全部操作并暂停等待确认：
 
-1. **文件审计结论**：确认无敏感文件泄露，列出必合入文件概要与拟清理的已完成 `specs/`、`plans/` 清单；
+1. **文件审计结论**：确认无敏感文件泄露，列出必合入文件概要、拟清理的已完成 `specs/`、`plans/` 清单，以及拟滚动清理的早期 `evidence/`、`reconciliation/` 历史旧记录（保留最新 1 份凭证与目录本身）；
 2. **合并动作与顺序**：明确源分支、目标主干分支（`main`）、是否先在源分支清理过程文档、以及合并方式（默认 `git merge --squash`）；
 3. **拟使用的完整 Commit Message 草案**：按第四步格式给出完整的分模块结构化中文提交说明供用户审阅；
 4. **后续动作声明**：明确标注「默认不删除原开发分支、不执行 `git push`」（若用户希望顺带执行则按用户确认结果处理）。
