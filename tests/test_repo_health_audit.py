@@ -409,6 +409,51 @@ def bad():
         ]
         self.assertEqual(active_doc_links, [])
 
+    def test_git_hotspots_ranks_existing_files_respects_excludes_and_skips_non_git(self) -> None:
+        import repo_health_audit  # noqa: E402
+
+        # Non-git directory gracefully skips git-hotspots
+        self.write("app/main.py", "x = 1\n")
+        res_non_git = repo_health_audit.run_audit(self.repo, only={"git-hotspots"})
+        self.assertEqual(res_non_git["providers"]["git-hotspots"]["status"], "skipped")
+        self.assertEqual(res_non_git["git_hotspots"], [])
+
+        # Git repository ranks existing files by commit frequency and filters deleted/excluded files
+        self.git("init", "-q", "-b", "main")
+        self.write(".repo-health-audit.json", json.dumps({"exclude_paths": ["ignored/**"]}))
+        self.write("app/hot.py", "v = 1\n")
+        self.write("app/cold.py", "v = 1\n")
+        self.write("app/deleted.py", "v = 1\n")
+        self.write("ignored/noisy.py", "v = 1\n")
+        self.git("add", ".")
+        self.git("commit", "-q", "-m", "c1")
+
+        self.write("app/hot.py", "v = 2\n")
+        self.write("ignored/noisy.py", "v = 2\n")
+        self.git("add", ".")
+        self.git("commit", "-q", "-m", "c2")
+
+        self.write("app/hot.py", "v = 3\n")
+        (self.repo / "app/deleted.py").unlink()
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "c3")
+
+        res_git = repo_health_audit.run_audit(self.repo, only={"git-hotspots"})
+        self.assertEqual(res_git["providers"]["git-hotspots"]["status"], "ok")
+        self.assertEqual(res_git["findings"], [])
+
+        hotspots = res_git["git_hotspots"]
+        self.assertGreaterEqual(len(hotspots), 2)
+        self.assertEqual(hotspots[0], {"file": "app/hot.py", "commits": 3})
+        hotspot_files = {item["file"] for item in hotspots}
+        self.assertIn("app/cold.py", hotspot_files)
+        self.assertNotIn("app/deleted.py", hotspot_files)
+        self.assertNotIn("ignored/noisy.py", hotspot_files)
+
+        md = repo_health_audit.format_markdown(res_git)
+        self.assertIn("L3 Git 修改热点 Top 10", md)
+        self.assertIn("`app/hot.py`", md)
+
 
 if __name__ == "__main__":
     unittest.main()

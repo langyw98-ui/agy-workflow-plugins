@@ -125,6 +125,7 @@ class AuditContext:
     warnings: list[str] = field(default_factory=list)
     facts_snapshot: dict[str, Any] = field(default_factory=dict)
     baseline_docs: list[str] = field(default_factory=list)
+    git_hotspots: list[dict[str, Any]] = field(default_factory=list)
 
 
 class AuditProvider(ABC):
@@ -1067,6 +1068,82 @@ class RepoHygieneProvider(AuditProvider):
         }
 
 
+GIT_HOTSPOTS_COMMIT_LIMIT = 200
+GIT_HOTSPOTS_TOP_N = 10
+
+
+class GitHotspotsProvider(AuditProvider):
+    """Read-only Git churn hotspot statistics for L5 architecture inflection review."""
+
+    name = "git-hotspots"
+    layer = "L3-hygiene"
+
+    def is_available(self, ctx: AuditContext) -> tuple[bool, str]:
+        try:
+            proc = _run_subprocess(
+                ["git", "rev-parse", "--is-inside-work-tree"],
+                cwd=ctx.repo_root,
+                timeout=10.0,
+            )
+        except (OSError, subprocess.TimeoutExpired):
+            return False, "未检测到可用 git 或非 Git 仓库，已跳过"
+        if proc.returncode != 0 or proc.stdout.strip().lower() != "true":
+            return False, "非 Git 仓库，已跳过"
+        return True, ""
+
+    def run(self, ctx: AuditContext) -> dict[str, Any]:
+        try:
+            proc = _run_subprocess(
+                [
+                    "git",
+                    "log",
+                    f"-n{GIT_HOTSPOTS_COMMIT_LIMIT}",
+                    "--name-only",
+                    "--pretty=format:",
+                ],
+                cwd=ctx.repo_root,
+                timeout=20.0,
+            )
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            return {
+                "status": "error",
+                "findings": [],
+                "warnings": [f"git-hotspots 执行失败: {exc}"],
+                "message": str(exc),
+            }
+
+        if proc.returncode != 0:
+            return {
+                "status": "skipped",
+                "findings": [],
+                "warnings": [],
+                "message": "尚无 Git 提交历史，已跳过",
+            }
+
+        all_excludes = (*DEFAULT_SNAPSHOT_EXCLUDE_GLOBS, *ctx.exclude_paths)
+        counts: dict[str, int] = {}
+        for raw_line in proc.stdout.splitlines():
+            rel_posix = raw_line.strip().replace("\\", "/")
+            if not rel_posix:
+                continue
+            if _matches_any_glob(rel_posix, all_excludes):
+                continue
+            if not (ctx.repo_root / rel_posix).is_file():
+                continue
+            counts[rel_posix] = counts.get(rel_posix, 0) + 1
+
+        ranked = sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))[:GIT_HOTSPOTS_TOP_N]
+        ctx.git_hotspots = [
+            {"file": path, "commits": count} for path, count in ranked
+        ]
+        return {
+            "status": "ok",
+            "findings": [],
+            "warnings": [],
+            "message": f"统计近 {GIT_HOTSPOTS_COMMIT_LIMIT} 次提交，汇总 Top {len(ctx.git_hotspots)} 修改热点",
+        }
+
+
 # ---------------------------------------------------------------------------
 # L4-docs Provider
 # ---------------------------------------------------------------------------
@@ -1417,6 +1494,7 @@ PROVIDER_REGISTRY: list[AuditProvider] = [
     AstTestQualityProvider(),
     DjangoFactsProvider(),
     RepoHygieneProvider(),
+    GitHotspotsProvider(),
     DocsHealthProvider(),
 ]
 
@@ -1618,6 +1696,7 @@ def run_audit(
         "waived_findings": waived_findings,
         "facts_snapshot": ctx.facts_snapshot,
         "baseline_docs": ctx.baseline_docs,
+        "git_hotspots": ctx.git_hotspots,
         "warnings": ctx.warnings,
         "contract_error": contract_error,
     }
@@ -1713,6 +1792,21 @@ def format_markdown(result: dict[str, Any]) -> str:
         lines.append("")
     else:
         lines.extend(["未生成结构事实快照（可能被过滤或未找到抽取脚本）。", ""])
+
+    git_hotspots = result.get("git_hotspots") or []
+    lines.extend(["## L3 Git 修改热点 Top 10（演进拐点参考）", ""])
+    if git_hotspots:
+        lines.extend(
+            [
+                "| 文件 | 近 200 次提交变更次数 |",
+                "| --- | --- |",
+            ]
+        )
+        for item in git_hotspots:
+            lines.append(f"| `{_esc(item['file'])}` | {item['commits']} |")
+        lines.append("")
+    else:
+        lines.extend(["无可用 Git 修改热点数据（非 Git 仓库、无提交或被过滤）。", ""])
 
     baseline_docs = result.get("baseline_docs") or []
     lines.extend(["## L4 基线文档清单", ""])

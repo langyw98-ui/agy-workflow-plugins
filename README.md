@@ -10,11 +10,11 @@
 | `subagent-model-policy` | 规则 + 技能（`superpowers-swarm-bridge`） + `PreToolUse` Hook | 强制所有子 Agent 委派通过 `swarm` 显式锁定 `gemini-4-hydrogen-high`（全新上下文、单次启动前确认、禁止未授权子孙嵌套、以可见工具实参为准），并通过 Hook 硬拦截 `invoke_subagent`/`run_workflow`、非指定模型及 `fork` 参数。 |
 | `spec-plan-gate` | 规则 + `PreToolUse` Hook | 在使用 `docs/superpowers/` 的仓库中拦截代码文件的 `edit_file`/`write_file`，从程序层面强制要求先有活跃的 Spec 与 Plan 才能修改代码。 |
 | `human-acceptance-triage` | 规则 + 技能 | 人类手工验收期间坚持“先记录、不零碎改代码”，将问题持续追加到里程碑验收反馈清单，验收结束后一次性汇总拍板并按 `Spec → Plan → Impl` 批量处理。 |
-| `spec-reconciliation` | 规则 + 技能 + `PreToolUse` Hook + AST 抽取脚本 | 合并前执行增量与结构性事实全量核对，内置零依赖 Django/Wagtail 静态代码事实 AST 抽取器（`extract_django_facts.py`）自动提取目录树、模型字段/约束、URL 路由、权限矩阵与角色常量，对照 PRD / TDD / Spec / 里程碑产出四象限差异清单，冲突逐项拍板并**经用户明确同意后再修改文档**，改后强制执行二次交叉复检；在 `git merge` / `gh pr create` / `git push` 前做防漏门禁拦截。 |
+| `spec-reconciliation` | 规则 + 技能 + `PreToolUse` Hook + AST 抽取脚本 | 合并前执行增量与结构性事实全量核对，内置零依赖 Django/Wagtail 静态代码事实 AST 抽取器（`extract_django_facts.py`）自动提取目录树、模型字段/约束、URL 路由、权限矩阵与角色常量，对照 PRD / TDD / Spec / 里程碑产出四象限差异清单（含 Spec 确认的架构妥协与演进 Trigger 回补候选），冲突逐项拍板并**经用户明确同意后再修改文档**，改后强制执行二次交叉复检；在 `git merge` / `gh pr create` / `git push` 前做防漏门禁拦截。 |
 | `branch-merge-protocol` | 规则 + 技能 + `PreToolUse` Hook | 分支合并回 `main` 前执行变更文件审计、呈报完整待执行操作清单等待用户确认、清理已完成过程 Spec/Plan、默认采用 Squash 合并并编写分模块结构化中文 Commit Message；并通过 Hook 硬拦截非 `--squash` 合并、脏工作区合并及未经确认的 `git merge`/`git push`/`git branch -d`。 |
-| `framework-idiom-review` | 规则 + 技能 + `PreToolUse` Hook + AST 扫描脚本 | 两阶段增量框架/插件惯用法审查与硬门禁：Spec 进 Plan 前校验 Spec 含惯用法偏离检查章节，编码全部完成后内置零依赖 Python AST 增量与全仓预扫描器（`ast_idiom_scan.py`）先行排查 ORM/N+1/草稿隔离/死代码等规则信号并校验已落盘 `*-idiom-review.md` 增量全面复核记录（默认不做全项目扫描）。 |
+| `framework-idiom-review` | 规则 + 技能 + `PreToolUse` Hook + AST 扫描脚本 | 两阶段增量框架/插件惯用法审查与硬门禁：Spec 进 Plan 前校验 Spec 含惯用法偏离检查章节（超出初始设计时附带条件触发的「架构假设与绿地对照」与三档决策），编码全部完成后内置零依赖 Python AST 增量与全仓预扫描器（`ast_idiom_scan.py`）先行排查 ORM/N+1/草稿隔离/死代码等规则信号并复核架构坏味道，校验已落盘 `*-idiom-review.md` 增量全面复核记录（默认不做全项目扫描）。 |
 | `post-deploy-acceptance` | 规则 + 技能 + `PreToolUse` Hook | 通用部署后拟人使用测试与资产沉淀闭环工作流：位于部署之后、人工实机验收之前，编排阶段 A 确定性浏览器剧本与阶段 B AI 多视口视觉巡检并生成统一 `report.md`（绝不自动改代码，生产环境只读 Fail-Closed），并通过 AST 空壳测试门禁校验（`check_acceptance_assets.py`，同步支持 `--audit-all-tests` 全仓测试质量审计）在 Hook 中强制将已修复问题沉淀为真实可复用测试资产。 |
-| `repo-health-audit` | 规则 + 技能 + 编排脚本 | 按需主动触发的可扩展全仓健康体检插件（严禁日常自动触发，绝不做 `PreToolUse` 硬拦截，全程只读不改业务代码）：通过 `repo_health_audit.py` 编排 L1 原生工具、L2 同级 AST 扫描与结构事实抽取、L3 仓库卫生与硬编码密钥扫描、L4 基线文档断链与清单核查，支持 `.repo-health-audit.json` 扩展契约，并由 L5 LLM 完成误报过滤与分级证据落盘。 |
+| `repo-health-audit` | 规则 + 技能 + 编排脚本 | 按需主动触发的可扩展全仓健康体检插件（严禁日常自动触发，绝不做 `PreToolUse` 硬拦截，全程只读不改业务代码）：通过 `repo_health_audit.py` 编排 L1 原生工具、L2 同级 AST 扫描与结构事实抽取、L3 仓库卫生/硬编码密钥扫描与 Git 修改热点 Top 10 统计（`git-hotspots`）、L4 基线文档断链与清单核查，支持 `.repo-health-audit.json` 扩展契约，并由 L5 LLM 完成误报过滤、架构演进 Trigger 复盘与分级证据落盘。 |
 
 ## 恢复与安装
 

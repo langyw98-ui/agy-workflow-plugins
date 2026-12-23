@@ -17,7 +17,9 @@ description: >-
   - `ast-idiom`：全仓框架惯用法与死代码预扫描（`ast_idiom_scan.py --mode full`）；
   - `ast-test-quality`：全仓空壳测试审计（`check_acceptance_assets.py --audit-all-tests`）；
   - `django-facts`：静态代码结构事实快照抽取（`extract_django_facts.py`），写入顶层 `facts_snapshot`。
-- **L3（`L3-hygiene` 仓库卫生与安全层）**：纯 Python 扫描 Git 跟踪敏感文件（`.env`、`*.pem`、`*.key`、`*.p12`、`*.mo`、`*.bak`、`*.sqlite3`、`*.db` 等，豁免 `.env.example`/`.env.template`）与业务文本中的硬编码密钥/私钥候选（`P0`）。
+- **L3（`L3-hygiene` 仓库卫生与安全层）**：
+  - `repo-hygiene`：纯 Python 扫描 Git 跟踪敏感文件（`.env`、`*.pem`、`*.key`、`*.p12`、`*.mo`、`*.bak`、`*.sqlite3`、`*.db` 等，豁免 `.env.example`/`.env.template`）与业务文本中的硬编码密钥/私钥候选（`P0`）；
+  - `git-hotspots`：只读统计最近 200 次提交中高频修改的现存文件 Top 10（写入顶层 `git_hotspots`，不产生误报性告警），辅助 L5 识别反复打补丁的架构天花板。
 - **L4（`L4-docs` 基线文档健康层）**：纯 Python 扫描 `docs/**/*.md`（排除 `docs/learning/*/snapshots`）中的相对链接断链（`P2`），并汇总 `baseline_docs` 清单供 L5 对照。
 - **L5（LLM 语义审查与收口层）**：由主控 Agent 结合业务上下文与基线文档完成误报过滤、结构事实核对、分级定案与证据落盘，然后**停下来等待用户拍板**。
 
@@ -83,8 +85,10 @@ description: >-
    - 将确认有效的发现按 `P0`（阻断/安全/敏感泄漏）、`P1`（高危框架偏离/N+1/草稿隔离/空壳测试）、`P2`（可维护性/死代码/文档断链）重新归档，并注明被过滤的误报及理由。
 2. **结构事实与基线文档语义对照**：
    - 结合 `facts_snapshot`（目录树、Model/字段/Meta 约束、URL 路由、权限矩阵、角色常量）与 `baseline_docs` 中的核心文档（PRD / TDD / 里程碑），补充 L1–L4 确定性脚本无法覆盖的语义级漂移或架构隐患。
-3. **审计已豁免技术债台账**：
-   - 核对 `waived_findings`（行内 `# ast-audit: ignore=...` 注释）是否均附带清晰理由，检查是否存在过期或可顺带清理的技术债。
+3. **审计已豁免技术债台账与架构演进拐点**：
+   - 核对 `waived_findings`（行内 `# ast-audit: ignore=...` 注释）是否均附带清晰理由，检查是否存在过期或可顺带清理的技术债；
+   - 结合 `git_hotspots`（高频修改热点文件）识别是否出现同一批核心文件反复打补丁的“架构演进拐点”；
+   - 复核 TDD / 里程碑等基线文档中登记的**架构妥协与演进触发条件（Trigger）**，判断是否已被当前业务规模或需求叠加触达，并给出是否立项升级的建议。
 
 ---
 
