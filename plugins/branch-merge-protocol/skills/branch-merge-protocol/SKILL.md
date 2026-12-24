@@ -13,8 +13,9 @@ description: >-
 ## 第一步：只读检查与变更文件审计（严禁提前修改 Git 状态）
 
 1. 确认当前分支工作区干净（无未提交改动）。
-2. 确认已完成本轮 `spec-reconciliation` 对账（若仓库存在 PRD/TDD/Spec/里程碑文档）。
-3. 运行只读命令 `git diff --name-status <base>..HEAD`，将全部变更分为三类：
+2. 若仓库存在 `docs/baseline/development-milestones.md` 且本分支包含代码/模板/部署改动，确认已完成独立 Staging 公网部署验收并落盘不早于最新代码提交的 `docs/superpowers/evidence/<YYYY-MM-DD>-<milestone>-staging.md`（纯免部署专项需获用户明确确认后使用 `SKIP_STAGING_GATE=1`）。
+3. 确认已完成本轮 `spec-reconciliation` 对账（若仓库存在 PRD/TDD/Spec/里程碑文档）。
+4. 运行只读命令 `git diff --name-status <base>..HEAD`，将全部变更分为三类：
    - **敏感与本地产物检查**：确认 `.env`、私钥（`*.pem`）、备份、虚拟环境、编译产物（如 `.mo`）等均未被 Git 跟踪；
    - **必合入文件**：业务代码、迁移、模板/静态资源、部署与 CI 配置、自动化测试、长期基线文档（PRD/TDD/里程碑/部署手册）以及本轮最新凭证（最新 1 份 `docs/superpowers/reconciliation/*.md`、最新 1 份 `docs/superpowers/evidence/*-idiom-review.md` 与仍具参考价值的最新基线/评测/体检报告）；
    - **待清理过程文档与历史旧凭证**：
